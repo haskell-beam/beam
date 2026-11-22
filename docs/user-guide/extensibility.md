@@ -34,6 +34,50 @@ aggregate_ (\t -> ( as_ @Double @QAggregateContext $ customExpr_ (\bytes ms -> "
 all_ (track chinookDb)
 ```
 
+### Calling your own database functions
+
+The same approach works for functions you defined in the database yourself.
+For example, given the following PostgreSQL function
+
+```sql
+CREATE FUNCTION my_fancy_function(arg1 integer, arg2 character varying)
+RETURNS character varying
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN 'Success';
+END
+$$;
+```
+
+we can give it a typed Haskell counterpart. Note that the string passed to
+`customExpr_` is only the function call. Beam generates the surrounding
+`SELECT` (and everything else), so the string should not contain `SELECT` or a
+trailing `;`.
+
+```haskell
+myFancyFunction_ :: QGenExpr ctxt Postgres s Int32
+                 -> QGenExpr ctxt Postgres s Text
+                 -> QGenExpr ctxt Postgres s Text
+myFancyFunction_ = customExpr_ (\arg1 arg2 -> "my_fancy_function(" <> arg1 <> ", " <> arg2 <> ")")
+```
+
+`myFancyFunction_` can now be used like any other beam expression, either on
+literal values
+
+```haskell
+runSelectReturningOne $ select $
+  pure (myFancyFunction_ (val_ 1) (val_ "something"))
+```
+
+or on columns of a table
+
+```haskell
+runSelectReturningList $ select $ do
+  t <- all_ (track chinookDb)
+  pure (myFancyFunction_ (trackMilliseconds t) (trackName t))
+```
+
 !!! note "Note"
     Custom queries (i.e., embedding arbitrary expressions into `Q`) is currently
     being planned, but not implemented.
