@@ -509,10 +509,10 @@ buildSql92Query' arbitrarilyNestedCombinations baseTblPfx (Q q) =
               b -> let sb = buildQuery tblPfx b
                        tblSource = buildSelect tblPfx sb
 
-                       newTblNm = tblPfx <> fromString (show (qbNextTblRef qb))
+                       newTblNm = tblPfx <> fromString (show (qbNextTblRef qb'))
 
                        proj' = reproject be (fieldNameFunc (qualifiedField newTblNm)) (sbProj sb)
-                   in (proj', fromTable (tableFromSubSelect tblSource) (Just (newTblNm, Nothing)), qb { qbNextTblRef = qbNextTblRef qb + 1 })
+                   in (proj', fromTable (tableFromSubSelect tblSource) (Just (newTblNm, Nothing)), qb' { qbNextTblRef = qbNextTblRef qb' + 1 })
 
           abSource = mkJoin aSource bSource (exprWithContext tblPfx <$> on (aProj, bProj))
 
