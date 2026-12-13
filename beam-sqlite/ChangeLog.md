@@ -1,3 +1,10 @@
+# 0.7.0.1
+
+## Bug fixes
+
+* `position_` is now written as `INSTR(haystack, needle)`: SQLite has no
+  `POSITION(.. IN ..)` function (#831).
+
 # 0.7.0.0
 
 ## Interface changes
