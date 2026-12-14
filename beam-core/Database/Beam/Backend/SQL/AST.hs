@@ -510,6 +510,9 @@ instance IsSql92FromSyntax From where
   leftJoin = LeftJoin
   rightJoin = RightJoin
 
+instance IsSql92FromOuterJoinSyntax From where
+  outerJoin = OuterJoin
+
 data Value where
   Value :: (Show a, Eq a, Typeable a) => a -> Value
 

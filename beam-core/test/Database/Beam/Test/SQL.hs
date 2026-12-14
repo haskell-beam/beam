@@ -29,6 +29,7 @@ tests = testGroup "SQL generation tests"
                   , selfJoin
                   , leftJoin
                   , leftJoinSingle
+                  , outerJoinSubqueries
                   , aggregates
                   , orderBy
                   , innerNub
@@ -235,6 +236,26 @@ leftJoin =
                            (ExpressionFieldName (QualifiedField roles "for_employee__created"))
 
      cond @?= andE (andE firstNameCond lastNameCond) createdCond
+
+-- | Ensure that the two sides of an outer join of subqueries get different
+--   names (#832)
+
+outerJoinSubqueries :: TestTree
+outerJoinSubqueries =
+  testCase "outerJoin_ of two subqueries gives them different names" $
+  do SqlSelect Select { selectTable = SelectTable { selectFrom } } <-
+       pure $ selectMock $
+       outerJoin_ (filter_ (\e -> _employeeAge e >. 20) (all_ (_employees employeeDbSettings)))
+                  (filter_ (\e -> _employeeAge e <. 60) (all_ (_employees employeeDbSettings)))
+                  (\(a, b) -> _employeeFirstName a ==. _employeeFirstName b)
+
+     Just (OuterJoin (FromTable (TableFromSubSelect _) (Just (a, Nothing)))
+                     (FromTable (TableFromSubSelect _) (Just (b, Nothing)))
+                     (Just cond)) <- pure selectFrom
+
+     assertBool "Table names are not unique" (a /= b)
+     cond @?= ExpressionCompOp "==" Nothing (ExpressionFieldName (QualifiedField a "res0"))
+                                            (ExpressionFieldName (QualifiedField b "res0"))
 
 -- | Ensure that left joins which return a single column are properly typed. The
 --   point of this test is to test for compile-time errors. The same query
