@@ -3,6 +3,7 @@
 module Database.Beam.Sqlite.Test.Select (tests) where
 
 import Data.Int (Int32)
+import Data.Text (Text)
 
 import Database.Beam
 import Database.Beam.Sqlite
@@ -18,6 +19,7 @@ tests = testGroup "Selection tests"
   [ expectFail testExceptValues
   , testInRowValues
   , testInSelect
+  , testPosition
   ]
 
 data Pair f = Pair
@@ -46,6 +48,14 @@ testInSelect = testCase "IN (SELECT ...) works" $
       let x  = as_ @Int32 (val_ 1)
       return $ x `inQuery_`  (pure (as_ @Int32 $ val_ 2))
     assertEqual "result" [False] result
+
+testPosition :: TestTree
+testPosition = testCase "position_ works" $
+  withTestDb $ \conn -> do
+    result <- runBeamSqlite conn $ runSelectReturningList $ select $
+      pure ( as_ @Int32 (position_ (val_ ("b" :: Text)) (val_ "abc"))
+           , as_ @Int32 (position_ (val_ ("x" :: Text)) (val_ "abc")) )
+    assertEqual "result" [(2, 0)] result
 
 -- | Regression test for <https://github.com/haskell-beam/beam/issues/326 #326>
 testExceptValues :: TestTree

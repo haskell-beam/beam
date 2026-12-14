@@ -44,6 +44,8 @@ tests = testGroup "SQL generation tests"
 
                   , existsTest
 
+                  , positionTest
+
                   , updateCurrent
                   , updateNullable
 
@@ -1248,6 +1250,19 @@ existsTest =
          selectHaving @?= Nothing
          selectQuantifier @?= Nothing
          selectFrom @?= Just (FromTable (TableNamed (TableName Nothing "roles")) (Just ("t0", Nothing)))
+
+-- | position_ is POSITION(.. IN ..), not LIKE
+
+positionTest :: TestTree
+positionTest =
+  testCase "position_ generates POSITION" $
+  do SqlSelect Select { selectTable = SelectTable { selectProjection } } <-
+       pure $ selectMock $
+       pure (as_ @Int32 (position_ (val_ ("b" :: Text)) (val_ "abc")))
+
+     selectProjection @?= ProjExprs [ ( ExpressionPosition (ExpressionValue (Value ("b" :: Text)))
+                                                           (ExpressionValue (Value ("abc" :: Text)))
+                                      , Just "res0" ) ]
 
 -- | UPDATE can correctly get the current value
 
