@@ -30,6 +30,7 @@ tests = testGroup "Migration tests"
   , verifiesForeignKeyActions
   , foreignKeyActionsWork
   , idempotentMigration
+  , renameTableToUsesNewName
   ]
 
 newtype WithPkT f = WithPkT
@@ -365,6 +366,24 @@ data SimpleDb entity = SimpleDb
 
 simpleCheckedDb :: CheckedDatabaseSettings Sqlite SimpleDb
 simpleCheckedDb = defaultMigratableDbSettings
+
+-- | The table returned by a migration with 'renameTableTo' has the new name
+--   (#833)
+renameTableToUsesNewName :: TestTree
+renameTableToUsesNewName =
+  testCase "renameTableTo gives the table its new name" $
+  withTestDb $ \conn -> do
+    let migration :: Migration Sqlite (CheckedDatabaseSettings Sqlite IdxDb)
+        migration = do
+          tbl <- createTable "old_tbl" (IdxT (Database.Beam.Migrate.field "idx_value" int notNull))
+          tbl' <- alterTable tbl (renameTableTo "new_tbl")
+          pure (IdxDb tbl')
+    db <- runBeamSqlite conn (executeMigration runNoReturn migration)
+    testVerifySchema conn db
+    rows <- runBeamSqlite conn $ do
+      runInsert $ insert (_idx_tbl (unCheckDatabase db)) $ insertValues [IdxT 1]
+      runSelectReturningList $ select $ fmap _idx_value $ all_ (_idx_tbl (unCheckDatabase db))
+    rows @?= [1]
 
 idempotentMigration :: TestTree
 idempotentMigration =

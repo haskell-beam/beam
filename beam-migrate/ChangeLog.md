@@ -1,5 +1,11 @@
 # 0.6.1.0
 
+## Bug fixes
+
+* `renameTableTo` now gives the table its new name in the result of the
+  migration; it kept the old name, so the queries and the later steps of the
+  migration used a table that no longer existed (#833).
+
 ## Updated dependencies
 
 * Tightened bounds on `haskell-src-exts`, with a minimum version of 1.23.
