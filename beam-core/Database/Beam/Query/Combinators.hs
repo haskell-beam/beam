@@ -426,7 +426,7 @@ position_ :: ( BeamSqlBackendIsString be text
              , BeamSqlBackend be, Integral b )
           => QExpr be s text -> QExpr be s text -> QExpr be s b
 position_ (QExpr needle) (QExpr haystack) =
-  QExpr (liftA2 likeE needle haystack)
+  QExpr (liftA2 positionE needle haystack)
 
 -- | SQL @LOWER@ function
 lower_ ::  ( BeamSqlBackendIsString be text

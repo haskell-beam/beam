@@ -4,11 +4,8 @@
 
 * Fixed an issue where using `selectWith` and no common-table expressions would lead to
   invalid SQL at runtime.
+* Fixed `position_`, which generated `LIKE` instead of `POSITION(.. IN ..)` (#831).
 * Fixed `outerJoin_` of two subqueries, which gave both subqueries the same name (#832).
-
-## New features
-
-* The AST backend (`Database.Beam.Backend.SQL.AST`) now supports `outerJoin_`.
 
 ## Documentation
 

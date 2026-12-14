@@ -215,7 +215,7 @@ renameTableTo :: BeamMigrateSqlBackend be
 renameTableTo newName oldTbl = TableMigration $ do
   (TableName curSchema curNm, chks) <- get
   tell [ alterTableSyntax (tableName curSchema curNm) (renameTableToSyntax newName) ]
-  put (TableName curSchema curNm, chks)
+  put (TableName curSchema newName, chks)
   return oldTbl
 
 -- | @ALTER TABLE ... RENAME COLUMN ... TO ...@ command

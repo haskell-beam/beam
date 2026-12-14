@@ -826,7 +826,8 @@ instance IsSql92ExpressionSyntax SqliteExpressionSyntax where
 
   positionE needle haystack =
     SqliteExpressionSyntax $
-    emit "POSITION" <> parens (parens (fromSqliteExpression needle) <> emit " IN " <> parens (fromSqliteExpression haystack))
+    -- SQLite has no POSITION(.. IN ..): INSTR takes the haystack first
+    emit "INSTR" <> parens (fromSqliteExpression haystack <> emit ", " <> fromSqliteExpression needle)
   nullIfE a b =
     SqliteExpressionSyntax $
     emit "NULLIF" <> parens (fromSqliteExpression a <> emit ", " <> fromSqliteExpression b)
