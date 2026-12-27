@@ -138,18 +138,24 @@ Benchmarks for the backends are collected under a single private package, `beam-
 You can run backends individually like so:
 
 ```
-cabal -v0 bench beam-backend-benck:beam-duckdb
+cabal -v0 bench beam-backend-bench:beam-duckdb
 ```
 
 or
 
 ```
-cabal -v0 bench beam-backend-benck:beam-postgres
+cabal -v0 bench beam-backend-bench:beam-postgres
 ```
 
 or
 
 ```
-cabal -v0 bench beam-backend-benck:beam-sqlite
+cabal -v0 bench beam-backend-bench:beam-sqlite
 ```
 
+The same package has a benchmark which measures how long GHC takes to build an application
+that uses beam:
+
+```
+cabal -v0 bench beam-backend-bench:build-time
+```
