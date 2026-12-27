@@ -1,10 +1,13 @@
 cabal-version:      3.0
 name:               beam-backend-bench
 version:            0.1.0.0
-synopsis:           Beam backend row-reader benchmarks
+synopsis:           Beam backend row-reader and build time benchmarks
 description:        Table schema, synthetic data, configuration, and SQL
                     strings shared by the @beam-postgres@, @beam-sqlite@,
                     and @beam-duckdb@ benchmark suites.
+
+                    The @build-time@ benchmark suite measures how long GHC
+                    takes to build an application which uses beam.
 
                     Not intended for general use, and not expected to be released.
 license:            MIT
@@ -79,3 +82,28 @@ benchmark beam-sqlite
                 , sqlite-simple
                 , tasty
                 , tasty-bench
+
+benchmark build-time
+  import:         common
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: bench/build-time
+  main-is:        Main.hs
+  -- Main.hs does not import these: it measures how long they take to compile.
+  -- Listing them here means that mistakes in them are found by cabal build.
+  other-modules:  Chinook.Migration
+                , Chinook.Queries
+                , Chinook.Schema
+                , Chinook.Statements
+  build-depends:  base        >=4.15
+                , beam-core
+                , beam-migrate
+                , beam-sqlite
+                , directory
+                , filepath
+                , process
+                , scientific
+                , tasty
+                , tasty-bench >=0.3.2
+                , temporary
+                , text
+                , time
